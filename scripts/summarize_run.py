@@ -2,7 +2,7 @@
 Summarize one OpenEvolve run into files small enough to commit.
 
 OpenEvolve's output folder (logs, checkpoints, ~30 MB) is gitignored. This
-script reads the run log plus the last checkpoint's program database and
+script reads the run log plus the checkpoints' program databases and
 writes, into RESULTS_DIR:
 
     iterations.csv          one row per iteration: status, metrics, tokens, model
@@ -72,10 +72,14 @@ def parse_log(log_path: Path):
     return rows, initial, totals
 
 
-def load_models(checkpoint: Path) -> dict:
-    """program_id -> LLM model, for the programs still in the final database."""
+def load_models(output_dir: Path) -> dict:
+    """program_id -> LLM model, from every checkpoint.
+
+    The last checkpoint alone misses programs the database pruned earlier;
+    each one is still in the checkpoints saved while it was alive.
+    """
     models = {}
-    for f in (checkpoint / "programs").glob("*.json"):
+    for f in (output_dir / "checkpoints").glob("checkpoint_*/programs/*.json"):
         p = json.loads(f.read_text())
         models[p["id"]] = (p.get("metadata") or {}).get("llm_model")
     return models
@@ -87,8 +91,10 @@ def last_checkpoint(output_dir: Path) -> Path:
 
 
 def plot(rows, initial, out_png: Path, title: str):
-    ok = [r for r in rows if r["status"] == "ok"]
-    err = [r for r in rows if r["status"] == "error"]
+    # A candidate that crashed inside evaluate() is logged as OK but scores 0
+    # (see evaluator.failure); plot it with the failures so it doesn't squash the axis.
+    ok = [r for r in rows if r["status"] == "ok" and r["combined_score"] > 0]
+    err = [r for r in rows if r["status"] == "error" or r["combined_score"] == 0]
     lab_b = any(abs(r["combined_score"] - r["ndcg_at_10"]) > 1e-9 for r in ok)
 
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 7.5), sharex=True, gridspec_kw={"height_ratios": [3, 2]})
@@ -106,7 +112,7 @@ def plot(rows, initial, out_png: Path, title: str):
     if err:
         lo = min(r["ndcg_at_10"] for r in ok)
         ax1.scatter([r["iteration"] for r in err], [lo - 0.01] * len(err), marker="x", color="black", s=18,
-                    label=f"failed iteration ({len(err)})")
+                    label=f"failed iteration or crashed candidate ({len(err)})")
     ax1.set_ylabel("score (train split)")
     ax1.set_title(title)
     ax1.legend(loc="lower right", fontsize=8)
@@ -136,7 +142,7 @@ def main():
         raise SystemExit(f"expected exactly 1 log in {args.output_dir/'logs'}, found {len(logs)}")
     rows, initial, totals = parse_log(logs[0])
     checkpoint = last_checkpoint(args.output_dir)
-    models = load_models(checkpoint)
+    models = load_models(args.output_dir)
     for r in rows:
         r["model"] = models.get(r.get("program_id"), "") if r["status"] == "ok" else ""
 
@@ -160,7 +166,7 @@ def main():
         milestones[f"first_ndcg_ge_{target}"] = hit
     model_counts = {}
     for r in ok:
-        model_counts[r["model"] or "pruned from database"] = model_counts.get(r["model"] or "pruned from database", 0) + 1
+        model_counts[r["model"] or "unknown (not in any checkpoint)"] = model_counts.get(r["model"] or "unknown (not in any checkpoint)", 0) + 1
     summary = {
         "iterations": len(rows),
         "succeeded": len(ok),
