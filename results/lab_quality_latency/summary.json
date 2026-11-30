@@ -1,0 +1,42 @@
+{
+  "iterations": 200,
+  "succeeded": 200,
+  "failed": 0,
+  "failures_by_error": {},
+  "failed_at_max_tokens": 0,
+  "max_completion_tokens_seen": 3924,
+  "successful_programs_by_model": {
+    "claude-haiku-5-5": 170,
+    "claude-sonnet-5-5": 25,
+    "unknown (not in any checkpoint)": 5
+  },
+  "baseline_in_run": {
+    "id": "b768d0f2-e9a2-4400-8d46-60adc7538a42",
+    "ndcg_at_10": 0.5899,
+    "recall_at_10": 0.7201,
+    "latency_ms_per_query": 10.7465,
+    "combined_score": 0.5875
+  },
+  "best": {
+    "iteration": 102,
+    "generation": 6,
+    "id": "cd444a88-c4bd-4110-bf35-15525bbd438b",
+    "ndcg_at_10": 0.696,
+    "recall_at_10": 0.79942,
+    "latency_ms_per_query": 0.7127726615184391,
+    "combined_score": 0.746
+  },
+  "milestones": {
+    "first_ndcg_ge_0.65": 1,
+    "first_ndcg_ge_0.68": 1,
+    "first_ndcg_ge_0.69": 8
+  },
+  "token_usage": {
+    "calls": 200,
+    "total_tokens": 2357209,
+    "prompt_tokens": 2017955,
+    "completion_tokens": 339254
+  },
+  "checkpoint_used": "checkpoint_200",
+  "log": "openevolve_20261130_135157.log"
+}
