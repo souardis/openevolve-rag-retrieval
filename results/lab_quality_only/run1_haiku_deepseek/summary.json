@@ -8,8 +8,8 @@
   "failed_at_max_tokens": 25,
   "max_completion_tokens_seen": 4096,
   "successful_programs_by_model": {
-    "pruned from database": 40,
-    "claude-haiku-5-5": 135
+    "claude-haiku-5-5": 166,
+    "unknown (not in any checkpoint)": 9
   },
   "baseline_in_run": {
     "id": "c08abb15-405f-46d0-90e2-a152c7bbae3a",

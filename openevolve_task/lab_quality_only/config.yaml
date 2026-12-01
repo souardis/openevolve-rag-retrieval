@@ -34,13 +34,18 @@ llm:
       weight: 0.85
       api_base: https://api.anthropic.com/v1/
       api_key: ${ANTHROPIC_API_KEY}
-    - name: deepseek-v4-pro
+    # Stronger model for 15% of iterations. Was deepseek-v4-pro until 2026-11-30:
+    # it is a reasoning model whose hidden thinking counts against max_tokens, and
+    # on real mutation prompts it used all 16384 tokens thinking (309 s) and wrote
+    # no answer, so every DeepSeek iteration in the first Lab A run failed (25/200).
+    # Sonnet 5.5 answers directly through this endpoint (~10 s, ~1.4k tokens).
+    - name: claude-sonnet-5-5
       weight: 0.15
-      api_base: https://api.deepseek.com
-      api_key: ${DEEPSEEK_API_KEY}
+      api_base: https://api.anthropic.com/v1/
+      api_key: ${ANTHROPIC_API_KEY}
   evaluator_models: []       # no LLM-as-judge; fitness comes only from BEIR
-  temperature: 1.0          # Haiku 5.5 rejects any other value (400 "temperature is deprecated")
-  max_tokens: 4096
+  temperature: 1.0          # Haiku 5.5 and Sonnet 5.5 reject any other value (400)
+  max_tokens: 8192           # answers are ~1-2.5k tokens; 4096 was hit once by Haiku in the first Lab A run
   timeout: 120
   retries: 3
   retry_delay: 5

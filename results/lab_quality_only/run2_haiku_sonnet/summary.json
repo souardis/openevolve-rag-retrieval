@@ -1,0 +1,44 @@
+{
+  "iterations": 200,
+  "succeeded": 199,
+  "failed": 1,
+  "failures_by_error": {
+    "None of the 1 SEARCH block(s) matched the parent program": 1
+  },
+  "failed_at_max_tokens": 0,
+  "max_completion_tokens_seen": 3513,
+  "successful_programs_by_model": {
+    "claude-haiku-5-5": 171,
+    "unknown (not in any checkpoint)": 5,
+    "claude-sonnet-5-5": 23
+  },
+  "baseline_in_run": {
+    "id": "be1023dc-4bcf-4a42-ab5f-4bd8bf37b01d",
+    "ndcg_at_10": 0.5899,
+    "recall_at_10": 0.7201,
+    "latency_ms_per_query": 9.8741,
+    "combined_score": 0.5899
+  },
+  "best": {
+    "iteration": 150,
+    "generation": 7,
+    "id": "a4d7da1e-b1d5-4fe8-91c2-3db3f622c9e2",
+    "ndcg_at_10": 0.69987,
+    "recall_at_10": 0.80426,
+    "latency_ms_per_query": 21.69939122371127,
+    "combined_score": 0.69987
+  },
+  "milestones": {
+    "first_ndcg_ge_0.65": 1,
+    "first_ndcg_ge_0.68": 1,
+    "first_ndcg_ge_0.69": 7
+  },
+  "token_usage": {
+    "calls": 200,
+    "total_tokens": 1959624,
+    "prompt_tokens": 1642100,
+    "completion_tokens": 317524
+  },
+  "checkpoint_used": "checkpoint_200",
+  "log": "openevolve_20261130_122316.log"
+}
