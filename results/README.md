@@ -2,7 +2,26 @@
 
 The starting point for the write-up: everything measured up to now, in one place. Each lab folder has the full report.
 
-**Caveat on every number here: they're on the SciFact *train* split (809 queries), which evolution used as feedback.** The test split is still untouched. Phase 3 will score all programs on it, and only those numbers belong in an article headline.
+## Final numbers (held-out test split, Phase 3, 2026-12-01)
+
+See `phase3/REPORT.md` for method, seed ranges and significance tests.
+
+| | Test nDCG@10 | Test ms/query |
+|---|---|---|
+| Starting program | 0.560 | 10.1 |
+| **Standard BM25 (stock `bm25s`, not evolved)** | **0.679** | 1.3 |
+| Lab A run 2 best | 0.693 (±0.002 across seeds) | 24.4 |
+| Lab B best | 0.683 | 1.7 |
+| *Published: BEIR BM25 / BM25 + reranker / bge-large embeddings* | *0.665 / 0.688 / 0.746* | |
+
+**The honest story:**
+- Evolution's +0.12 over the starting program holds on unseen data.
+- But a properly configured off-the-shelf BM25 gets most of that too. The starting program was weak (no punctuation stripping, no stemming), and evolution fixed exactly that in iteration 1.
+- On top of standard BM25, Lab A added +0.014 (not statistically solid on 300 queries), and Lab B ≈ 0.
+- Rewarding speed made the search rebuild the algorithm: 14x faster than Lab A, at the standard-BM25 quality level.
+- No sign of overfitting: the evolved programs lose less from train to test than standard BM25 does.
+
+The rest of this page was written before Phase 3, from **train-split** numbers. The findings below still hold. Read "the gain" as "the gain over a weak starting program".
 
 ## The experiment in one paragraph
 
@@ -10,7 +29,7 @@ OpenEvolve evolves a Python `retrieve(corpus, queries)` function, starting from 
 - **Lab A:** `nDCG@10`
 - **Lab B:** `nDCG@10 + 0.05 × speed term`. The speed term is log2 of the speed-up over the baseline, capped at ±8x, and maps to ±0.05.
 
-## Headline (train split, re-measured back to back with Lab B's evaluator)
+## Train-split numbers (re-measured back to back with Lab B's evaluator)
 
 | | nDCG@10 | Recall@10 | ms/query | What it is |
 |---|---|---|---|---|
@@ -48,10 +67,10 @@ OpenEvolve evolves a Python `retrieve(corpus, queries)` function, starting from 
 
 \* As reported by the run. The mean over hash seeds is 0.6982. Costs are estimated from token counts at list prices; the Anthropic console has the billed amounts.
 
-## Still to do before writing
-
-- **Phase 3:** score the baseline, Lab A run 2, Lab B and a reference "standard BM25" (Lucene-style, the number papers report for SciFact) on the **test** split. Use several fixed `PYTHONHASHSEED` values and time everything back to back.
-- **Industry context:** published SciFact nDCG@10 numbers for BM25, BM25 + a reranker, and dense / embedding retrievers, **checked against sources** (the figures discussed so far were from memory).
+## Done since: Phase 3 and the industry context
+- Phase 3 is done (`phase3/`).
+- Published SciFact numbers were checked against the BEIR paper (Table 2) and the model cards.
+- Biggest new idea from it: **start evolution from standard BM25** (0.679 test) instead of the naive baseline, so the search has to find something beyond textbook fixes.
 
 ## Ideas for more experiments
 
